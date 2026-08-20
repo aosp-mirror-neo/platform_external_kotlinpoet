@@ -47,12 +47,18 @@ public data class PropertyData(
   val allAnnotations: Collection<AnnotationSpec> = ClassInspectorUtil.createAnnotations {
     // Don't add annotations that are already defined on the parent
     val higherScopedAnnotations = annotations.associateBy { it.typeName }
-    val fieldAnnotations = fieldData?.allAnnotations.orEmpty()
-      .filterNot { it.typeName in higherScopedAnnotations }
-      .associateByTo(LinkedHashMap()) { it.typeName }
-    val getterAnnotations = getterData?.allAnnotations(GET).orEmpty()
-      .filterNot { it.typeName in higherScopedAnnotations }
-      .associateByTo(LinkedHashMap()) { it.typeName }
+    val fieldAnnotations =
+      fieldData
+        ?.allAnnotations
+        .orEmpty()
+        .filterNot { it.typeName in higherScopedAnnotations }
+        .associateByTo(LinkedHashMap()) { it.typeName }
+    val getterAnnotations =
+      getterData
+        ?.allAnnotations(GET)
+        .orEmpty()
+        .filterNot { it.typeName in higherScopedAnnotations }
+        .associateByTo(LinkedHashMap()) { it.typeName }
 
     val finalTopAnnotations = annotations.toMutableList()
 
@@ -62,9 +68,8 @@ public data class PropertyData(
       val sharedAnnotations = getterAnnotations.keys.intersect(fieldAnnotations.keys)
       for (sharedAnnotation in sharedAnnotations) {
         // Add it to the top-level annotations without a site-target
-        finalTopAnnotations += getterAnnotations.getValue(sharedAnnotation).toBuilder()
-          .useSiteTarget(null)
-          .build()
+        finalTopAnnotations +=
+          getterAnnotations.getValue(sharedAnnotation).toBuilder().useSiteTarget(null).build()
 
         // Remove from field and getter
         fieldAnnotations.remove(sharedAnnotation)
@@ -76,8 +81,7 @@ public data class PropertyData(
     addAll(fieldAnnotations.values)
     addAll(getterAnnotations.values)
     addAll(
-      setterData?.allAnnotations(SET).orEmpty()
-        .filterNot { it.typeName in higherScopedAnnotations },
+      setterData?.allAnnotations(SET).orEmpty().filterNot { it.typeName in higherScopedAnnotations }
     )
     if (isJvmField) {
       add(ClassInspectorUtil.JVM_FIELD_SPEC)

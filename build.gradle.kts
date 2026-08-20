@@ -15,7 +15,8 @@
  */
 import com.diffplug.gradle.spotless.SpotlessExtension
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
-import org.jetbrains.dokka.gradle.DokkaTask
+import org.jetbrains.dokka.gradle.DokkaExtension
+import org.jetbrains.dokka.gradle.formats.DokkaPublication
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinProjectExtension
@@ -32,10 +33,6 @@ plugins {
 }
 
 allprojects {
-  // Note that the group name for publishing is "com.squareup" and is declared in gradle.properties. It's set to a
-  // different value here to disambiguate the Maven coordinates of the :interop:javapoet submodule and the JavaPoet
-  // dependency.
-  group = "com.squareup.kotlinpoet"
   version = property("VERSION_NAME") as String
 
   repositories {
@@ -46,13 +43,14 @@ allprojects {
 subprojects {
   tasks.withType<KotlinCompile> {
     compilerOptions {
-      jvmTarget.set(JvmTarget.JVM_1_8)
-      freeCompilerArgs.add("-Xjvm-default=all")
+      jvmTarget = JvmTarget.JVM_1_8
+      freeCompilerArgs.add("-jvm-default=no-compatibility")
+      freeCompilerArgs.add("-Xjdk-release=8")
     }
   }
   // Ensure "org.gradle.jvm.version" is set to "8" in Gradle metadata.
   tasks.withType<JavaCompile> {
-    options.release.set(8)
+    options.release = 8
   }
 
   if ("test" !in name && buildFile.exists()) {
@@ -69,11 +67,15 @@ subprojects {
       }
     }
     afterEvaluate {
-      tasks.named<DokkaTask>("dokkaHtml") {
+      project.extensions.configure<DokkaExtension> {
         val projectFolder = project.path.trim(':').replace(':', '-')
-        outputDirectory.set(rootProject.rootDir.resolve("docs/1.x/$projectFolder"))
+        dokkaPublications.named<DokkaPublication>("html") {
+          outputDirectory.set(
+            rootProject.rootDir.resolve("docs/1.x/$projectFolder"),
+          )
+        }
         dokkaSourceSets.configureEach {
-          skipDeprecated.set(true)
+          skipDeprecated = true
         }
       }
     }
@@ -82,9 +84,7 @@ subprojects {
   configure<SpotlessExtension> {
     kotlin {
       target("**/*.kt")
-      ktlint(libs.versions.ktlint.get()).editorConfigOverride(
-        mapOf("ktlint_standard_filename" to "disabled"),
-      )
+      ktfmt(libs.ktfmt.get().version).googleStyle()
       trimTrailingWhitespace()
       endWithNewline()
 
@@ -110,22 +110,26 @@ subprojects {
     }
   }
 
+  tasks.withType<Test>().configureEach {
+    testLogging {
+      exceptionFormat = TestExceptionFormat.FULL
+    }
+  }
+
   // Only enable the extra toolchain tests on CI. Otherwise local development is broken on Apple Silicon macs
   // because there are no matching toolchains for several older JDK versions.
   if ("CI" in System.getenv()) {
     fun Project.setupCheckTask(testTaskName: String) {
       // Copied from https://github.com/square/retrofit/blob/master/retrofit/build.gradle#L28.
       // Create a test task for each supported JDK. We check every "LTS" + current version.
-      val versionsToTest = listOf(8, 11, 17, 19)
+      val versionsToTest = listOf(8, 11, 17, 21, 24)
       for (majorVersion in versionsToTest) {
         val jdkTest = tasks.register<Test>("testJdk$majorVersion") {
           val javaToolchains = project.extensions.getByType(JavaToolchainService::class)
-          javaLauncher.set(
-            javaToolchains.launcherFor {
-              languageVersion.set(JavaLanguageVersion.of(majorVersion))
-              vendor.set(JvmVendorSpec.AZUL)
-            },
-          )
+          javaLauncher = javaToolchains.launcherFor {
+            languageVersion = JavaLanguageVersion.of(majorVersion)
+            vendor = JvmVendorSpec.AZUL
+          }
 
           description = "Runs the test suite on JDK $majorVersion"
           group = LifecycleBasePlugin.VERIFICATION_GROUP
@@ -136,10 +140,6 @@ subprojects {
 
           classpath = testTask.classpath
           testClassesDirs = testTask.testClassesDirs
-
-          testLogging {
-            exceptionFormat = TestExceptionFormat.FULL
-          }
         }
         tasks.named("check").configure {
           dependsOn(jdkTest)

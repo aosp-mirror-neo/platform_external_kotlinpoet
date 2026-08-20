@@ -19,6 +19,9 @@ import com.google.devtools.ksp.isLocal
 import com.google.devtools.ksp.symbol.ClassKind
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSDeclaration
+import com.google.devtools.ksp.symbol.KSType
+import com.google.devtools.ksp.symbol.KSTypeAlias
+import com.google.devtools.ksp.symbol.KSTypeParameter
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.LambdaTypeName
 import com.squareup.kotlinpoet.ParameterizedTypeName
@@ -38,11 +41,12 @@ internal fun TypeName.findRawType(): ClassName? {
       if (receiver != null) {
         count++
       }
-      val functionSimpleName = if (count >= 23) {
-        "FunctionN"
-      } else {
-        "Function$count"
-      }
+      val functionSimpleName =
+        if (count >= 23) {
+          "FunctionN"
+        } else {
+          "Function$count"
+        }
       ClassName("kotlin.jvm.functions", functionSimpleName)
     }
     else -> null
@@ -58,9 +62,7 @@ internal fun ClassName.withTypeArguments(arguments: List<TypeName>): TypeName {
 }
 
 internal fun KSDeclaration.toClassNameInternal(): ClassName {
-  require(!isLocal()) {
-    "Local/anonymous classes are not supported!"
-  }
+  require(!isLocal()) { "Local/anonymous classes are not supported!" }
 
   if (this is KSClassDeclaration && classKind == ClassKind.ENUM_ENTRY) {
     val simpleName = this.simpleName.asString()
@@ -72,7 +74,38 @@ internal fun KSDeclaration.toClassNameInternal(): ClassName {
 
   val typesString = checkNotNull(qualifiedName).asString().removePrefix("$pkgName.")
 
-  val simpleNames = typesString
-    .split(".")
+  val simpleNames = typesString.split(".")
   return ClassName(pkgName, simpleNames)
 }
+
+internal fun KSType.requireNotErrorType() {
+  require(!isError) { "Error type '$this' is not resolvable in the current round of processing." }
+}
+
+/** Resolves the [KSClassDeclaration] for this type, including following typealiases as needed. */
+internal fun KSType.resolveKSClassDeclaration(): KSClassDeclaration? {
+  requireNotErrorType()
+  return declaration.resolveKSClassDeclaration()
+}
+
+/**
+ * Resolves the [KSClassDeclaration] representation of this declaration, including following
+ * typealiases as needed.
+ *
+ * [KSTypeParameter] types will return null. If you expect one here, you should check the
+ * declaration directly.
+ */
+internal fun KSDeclaration.resolveKSClassDeclaration(): KSClassDeclaration? {
+  return when (val declaration = unwrapTypealiases()) {
+    is KSClassDeclaration -> declaration
+    is KSTypeParameter -> null
+    else -> error("Unexpected declaration type: $this")
+  }
+}
+
+/** Returns the resolved declaration following any typealiases. */
+internal tailrec fun KSDeclaration.unwrapTypealiases(): KSDeclaration =
+  when (this) {
+    is KSTypeAlias -> type.resolve().declaration.unwrapTypealiases()
+    else -> this
+  }

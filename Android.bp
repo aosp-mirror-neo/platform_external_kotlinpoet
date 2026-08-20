@@ -16,9 +16,15 @@ license {
 java_library_host {
     name: "kotlinpoet",
     srcs: [
+        "kotlinpoet/src/jvmMain/**/*.kt",
+    ],
+    common_srcs: [
         "kotlinpoet/src/commonMain/**/*.kt",
     ],
-    kotlincflags: ["-Xjvm-default=all"],
+    kotlincflags: [
+        "-Xjvm-default=all",
+        "-Xmulti-platform",
+    ],
     static_libs: [
         "kotlin-stdlib-jdk8",
         "kotlin-reflect",
