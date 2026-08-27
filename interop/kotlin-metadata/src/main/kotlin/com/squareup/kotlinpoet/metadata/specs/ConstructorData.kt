@@ -47,19 +47,17 @@ public data class ConstructorData(
       add(ClassInspectorUtil.JVM_SYNTHETIC_SPEC)
     }
     addAll(jvmModifiers.mapNotNull { it.annotationSpec() })
-    exceptions.takeIf { it.isNotEmpty() }
-      ?.let {
-        add(ClassInspectorUtil.createThrowsSpec(it))
-      }
+    exceptions.takeIf { it.isNotEmpty() }?.let { add(ClassInspectorUtil.createThrowsSpec(it)) }
   }
 
   public companion object {
-    public val EMPTY: ConstructorData = ConstructorData(
-      annotations = emptyList(),
-      parameterAnnotations = emptyMap(),
-      isSynthetic = false,
-      jvmModifiers = emptySet(),
-      exceptions = emptyList(),
-    )
+    public val EMPTY: ConstructorData =
+      ConstructorData(
+        annotations = emptyList(),
+        parameterAnnotations = emptyMap(),
+        isSynthetic = false,
+        jvmModifiers = emptySet(),
+        exceptions = emptyList(),
+      )
   }
 }

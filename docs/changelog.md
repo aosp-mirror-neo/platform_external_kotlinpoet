@@ -3,6 +3,89 @@ Change Log
 
 ## Unreleased
 
+## Version 2.3.0
+
+Thanks to [@haruue][haruue], [@hfhbd][hfhbd], [@yz4230][yz4230], [@mina-jaff][mina-jaff], [@BoD][BoD],
+[@RaoPrashanth][RaoPrashanth] for contributing to this release.
+
+_2026-05-27_
+
+ * New: Kotlin 2.3.20.
+ * New: KSP 2.3.6.
+ * New: Support for defining type aliases inside other types. (#2167)
+ * New: Add `TypeName.annotated()` convenience API for adding annotations to types. (#2281)
+ * New: Add `FileSpec.addImport(MemberName)` to explicitly import a member. (#2198)
+ * New: Add `NameAllocator.contains` to check if a given tag is already allocated. (#2160)
+ * New: `:interop:javapoet` module has been discontinued and is not published starting with this release. (#2292)
+ * New: In-development snapshots are now published to the Central Portal Snapshots repository at https://central.sonatype.com/repository/maven-snapshots/. (#2135)
+ * Fix: Annotation array parameters with annotation elements now correctly handled. (#2142)
+ * Fix: `KType.asTypeName` now correctly handles recursively bound generics (e.g. `T : Comparable<T>`). (#2162)
+ * Fix: Don't convert multi-statement function to expression body. (#2163)
+ * Fix: `FunSpec.beginControlFlow` now accepts nullable arguments for consistency with `CodeBlock.beginControlFlow`. (#2174)
+ * Fix: Ignore illegal characters inside escaped identifiers. (#2204)
+ * Fix: `emitNullable` correctly when deferring type in `CodeWriter`. (#2217)
+ * Fix: Escape `/*` and `*/` when emitting Kdoc. (#2258)
+ * Fix: Generate imports for extension members used via `%M` in KDocs. (#2266)
+
+## Version 2.2.0
+
+Thanks to [@IRus][IRus] for contributing to this release.
+
+_2025-05-16_
+
+ * New: Kotlin 2.1.21.
+ * New: KSP 2.1.21-2.0.1.
+ * New: Add support for context parameters. (#2112)
+ * New: Eliminate Guava dependency. (#2110)
+ * New: Migrate to Dokka plugin V2. (#2113)
+
+## Version 2.1.0
+
+Thanks to [@ForteScarlet][ForteScarlet], [@TrevorSStone][TrevorSStone],
+[@RaoPrashanth][RaoPrashanth], [@damianw][damianw], [@ansehoon1999][ansehoon1999],
+[@TheMrMilchmann][TheMrMilchmann] for contributing to this release.
+
+_2025-02-25_
+
+ * New: Kotlin 2.1.10.
+ * New: KSP 2.1.10-1.0.30.
+ * Fix: Support delegates on anonymous classes. (#2034)
+ * Fix: Prevent aliased imports from colliding with existing imports. (#2052)
+ * Fix: `TypeName.MUTABLE_MAP_ENTRY` now correctly uses the `MutableEntry` nested class name. (#2061)
+ * Fix: Use the same aliased import for both the nullable and non-nullable versions of a type. (#2068)
+ * Fix: Allow zero methods in a functional interface if it has a superinterface. (#2075)
+
+## Version 2.0.0
+
+Thanks to [@brokenhappy][brokenhappy], [@tajobe][tajobe], [@niyajali][niyajali],
+[@ForteScarlet][ForteScarlet] for contributing to this release.
+
+_2024-10-23_
+
+This release is source- and binary-compatible with KotlinPoet 1.x.
+
+The most important behavior change in this release is that spaces in generated code don't wrap by
+default anymore.
+
+KotlinPoet 1.x used to replace space characters with newline characters whenever a given line of
+code exceeded the length limit. This usually led to better code formatting, but could also lead to
+compilation errors in generated code. Non-breaking spaces could be marked by the `·` character, but
+the discoverability of this feature wasn't great.
+
+KotlinPoet 2.0 does not wrap spaces, even if the line of code they occur in exceeds the length
+limit. The newly introduced `♢` character can be used to mark spaces that are safe to wrap, which
+can improve code formatting. The `·` character has been preserved for compatibility, but its
+behavior is now equivalent to a regular space character.
+
+ * New: Kotlin 2.0.10.
+ * New: Spaces don't break by default.
+ * New: New `♢` placeholder representing a space that is safe to wrap.
+ * New: Add `KSTypeAlias.toClassName()`. (#1956)
+ * New: Add `KSType.toClassNameOrNull()`. (#1956)
+ * Fix: Enum classes that only have an init block now also generate the required semicolon. (#1953)
+ * Fix: Preserve typealiases in `KSAnnotation.toAnnotationSpec()`. (#1956)
+ * Fix: Preserve nullability in `KSType.toClassName()`. (#1956)
+
 ## Version 1.18.1
 
 Thanks to [@mitasov-ra][mitasov-ra] for contributing to this release.
@@ -857,3 +940,16 @@ _2017-05-16_
  [sebek64]: https://github.com/sebek64
  [DanielGronau]: https://github.com/DanielGronau
  [mitasov-ra]: https://github.com/mitasov-ra
+ [brokenhappy]: https://github.com/brokenhappy
+ [tajobe]: https://github.com/tajobe
+ [niyajali]: https://github.com/niyajali
+ [ForteScarlet]: https://github.com/ForteScarlet
+ [TrevorSStone]: https://github.com/TrevorSStone
+ [RaoPrashanth]: https://github.com/RaoPrashanth
+ [damianw]: https://github.com/damianw
+ [ansehoon1999]: https://github.com/ansehoon1999
+ [TheMrMilchmann]: https://github.com/TheMrMilchmann
+ [IRus]: https://github.com/IRus
+ [haruue]: https://github.com/haruue
+ [yz4230]: https://github.com/yz4230
+ [mina-jaff]: https://github.com/mina-jaff

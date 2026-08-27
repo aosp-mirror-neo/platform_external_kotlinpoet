@@ -67,6 +67,7 @@ nav:
     - 'Functions': functions.md
     - 'Constructors': constructors.md
     - 'Parameters': parameters.md
+    - 'Context Parameters': context-parameters.md
     - 'Properties': properties.md
     - 'Interfaces': interfaces.md
     - 'Objects': objects.md
@@ -76,13 +77,11 @@ nav:
     - 'Type Aliases': type-aliases.md
     - 'Callable References': callable-references.md
     - 'kotlin-reflect': kotlin-reflect.md
-  - 'Interop - JavaPoet': interop-javapoet.md
   - 'Interop - kotlin-metadata': interop-kotlin-metadata.md
   - 'Interop - KSP': interop-ksp.md
   - 'API':
     - 'kotlinpoet': 1.x/kotlinpoet/index.html
-    - 'interop-javapoet': 1.x/interop-javapoet/index.html
-    - 'interop-kotlinx-metadata': 1.x/interop-kotlinx-metadata/index.html
+    - 'interop-kotlin-metadata': 1.x/interop-kotlin-metadata/index.html
     - 'interop-ksp': 1.x/interop-ksp/index.html
   - 'Stack Overflow ⏏': https://stackoverflow.com/questions/tagged/kotlinpoet?sort=active
   - 'Change Log': changelog.md

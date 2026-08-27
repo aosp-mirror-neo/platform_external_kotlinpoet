@@ -15,18 +15,16 @@
  */
 package com.squareup.kotlinpoet
 
-import java.io.Closeable
-
 /**
  * Implements soft line wrapping on an appendable. To use, append characters using
- * [LineWrapper.append], which will replace spaces with newlines where necessary. Use
+ * [LineWrapper.append], which will handle formatting characters as necessary. Use
  * [LineWrapper.appendNonWrapping] to append a string that never wraps.
  */
 internal class LineWrapper(
   private val out: Appendable,
   private val indent: String,
   private val columnLimit: Int,
-) : Closeable {
+) : AutoCloseable {
 
   private var closed = false
 
@@ -43,17 +41,18 @@ internal class LineWrapper(
   private var linePrefix = ""
 
   /** @return whether or not there are pending segments for the current line. */
-  val hasPendingSegments get() = segments.size != 1 || segments[0].isNotEmpty()
+  val hasPendingSegments
+    get() = segments.size != 1 || segments[0].isNotEmpty()
 
-  /** Emit `s` replacing its spaces with line wraps as necessary. */
+  /** Emit `s` handling formatting characters as necessary. */
   fun append(s: String, indentLevel: Int = -1, linePrefix: String = "") {
     check(!closed) { "closed" }
 
     var pos = 0
     while (pos < s.length) {
       when (s[pos]) {
-        ' ' -> {
-          // Each space starts a new empty segment.
+        '♢' -> {
+          // Each wrapping space starts a new empty segment.
           this.indentLevel = indentLevel
           this.linePrefix = linePrefix
           segments += ""
@@ -66,6 +65,7 @@ internal class LineWrapper(
           pos++
         }
 
+        ' ',
         '·' -> {
           // Render · as a non-breaking space.
           segments[segments.size - 1] += " "
@@ -82,7 +82,7 @@ internal class LineWrapper(
     }
   }
 
-  /** Emit `s` leaving spaces as-is. */
+  /** Emit `s` leaving formatting characters as-is. */
   fun appendNonWrapping(s: String) {
     check(!closed) { "closed" }
     require(!s.contains("\n"))
@@ -98,15 +98,13 @@ internal class LineWrapper(
     indentLevel = -1
   }
 
-  /** Flush any outstanding text and forbid future writes to this line wrapper.  */
+  /** Flush any outstanding text and forbid future writes to this line wrapper. */
   override fun close() {
     emitCurrentLine()
     closed = true
   }
 
   private fun emitCurrentLine() {
-    foldUnsafeBreaks()
-
     var start = 0
     var columnCount = segments[0].length
 
@@ -150,26 +148,7 @@ internal class LineWrapper(
     }
   }
 
-  /**
-   * Any segment that starts with '+' or '-' can't have a break preceding it. Combine it with the
-   * preceding segment. Note that this doesn't apply to the first segment.
-   */
-  private fun foldUnsafeBreaks() {
-    var i = 1
-    while (i < segments.size) {
-      val segment = segments[i]
-      if (UNSAFE_LINE_START.matches(segment)) {
-        segments[i - 1] = segments[i - 1] + " " + segments[i]
-        segments.removeAt(i)
-        if (i > 1) i--
-      } else {
-        i++
-      }
-    }
-  }
-
   companion object {
-    private val UNSAFE_LINE_START = Regex("\\s*[-+].*")
-    private val SPECIAL_CHARACTERS = " \n·".toCharArray()
+    private val SPECIAL_CHARACTERS = " \n·♢".toCharArray()
   }
 }

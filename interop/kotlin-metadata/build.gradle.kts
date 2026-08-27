@@ -25,19 +25,17 @@ tasks.jar {
 
 tasks.compileTestKotlin {
   compilerOptions {
-    freeCompilerArgs.addAll("-Xjvm-default=all")
     optIn.add("org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi")
   }
 }
 
 dependencies {
   implementation(libs.autoCommon)
-  implementation(libs.guava)
   api(libs.kotlin.metadata)
   api(projects.kotlinpoet)
 
   testImplementation(libs.kotlin.junit)
-  testImplementation(libs.truth)
+  testImplementation(libs.assertk)
   testImplementation(libs.compileTesting)
   testImplementation(libs.kotlinCompileTesting)
   testImplementation(libs.kotlin.annotationProcessingEmbeddable)

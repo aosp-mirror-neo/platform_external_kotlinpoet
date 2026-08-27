@@ -7,15 +7,15 @@ description: "A Kotlin API for generating .kt source files"
 third_party {
   license_type: NOTICE
   last_upgrade_date {
-    year: 2024
+    year: 2026
     month: 8
-    day: 15
+    day: 20
   }
   homepage: "https://square.github.io/kotlinpoet/"
   identifier {
     type: "Git"
     value: "https://github.com/square/kotlinpoet.git"
-    version: "c5bf640d1db3611cc65cdb59199e4db9e312438c"
-    closest_version: "1.18.1"
+    version: "3ab8d4087a338453665f7b8f1c90ff9142f0c9c6"
+    closest_version: "2.3.0"
   }
 }
